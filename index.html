@@ -1,0 +1,158 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edição de Foto - Antes e Depois</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .comparison-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .image-before, .image-after {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .image-after {
+            z-index: 10;
+            width: 50%; /* Inicialmente mostra metade */
+            border-right: 3px solid white;
+        }
+
+        .slider {
+            position: absolute;
+            z-index: 20;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 40px;
+            transform: translateX(-50%);
+            cursor: ew-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-button {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .label {
+            position: absolute;
+            bottom: 20px;
+            padding: 4px 12px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 12px;
+            text-transform: uppercase;
+            border-radius: 4px;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .label-before { right: 20px; }
+        .label-after { left: 20px; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-10 px-4">
+
+    <div class="max-w-2xl w-full text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Processo de Edição</h1>
+        <p class="text-gray-600 italic">Arraste o controle para ver a remoção da pessoa e ajuste de iluminação.</p>
+    </div>
+
+    <!-- Container Principal da Comparação -->
+    <div class="comparison-container" id="container">
+        <!-- Foto de Antes (3562.jpg - Com a pessoa atrás) -->
+        <div class="image-before" style="background-image: url('3562.jpg');"></div>
+        <div class="label label-before">Antes</div>
+
+        <!-- Foto de Depois (3563.png - Limpa) -->
+        <div class="image-after" id="afterImage" style="background-image: url('3563.png');"></div>
+        <div class="label label-after">Depois</div>
+
+        <!-- O Controle Deslizante -->
+        <div class="slider" id="slider">
+            <div class="slider-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 8 4 4-4 4"/><path d="m6 8-4 4 4 4"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="font-bold text-lg mb-2 text-red-600">O que foi feito:</h3>
+            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                <li>Remoção da pessoa ao fundo (intruso).</li>
+                <li>Correção de exposição e contraste.</li>
+                <li>Suavização de ruído digital.</li>
+                <li>Ajuste de cores para tons mais naturais.</li>
+            </ul>
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow flex flex-col justify-center">
+            <p class="text-gray-600 text-sm">
+                Esta visualização utiliza a segunda imagem enviada como o estado original ("Antes") e a primeira imagem (limpa e com melhor contraste) como o resultado final ("Depois").
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const afterImage = document.getElementById('afterImage');
+        const slider = document.getElementById('slider');
+
+        let isDragging = false;
+
+        function move(x) {
+            let containerRect = container.getBoundingClientRect();
+            let pos = ((x - containerRect.left) / containerRect.width) * 100;
+            
+            if (pos < 0) pos = 0;
+            if (pos > 100) pos = 100;
+
+            afterImage.style.width = pos + "%";
+            slider.style.left = pos + "%";
+        }
+
+        // Eventos de Mouse
+        container.addEventListener('mousedown', () => isDragging = true);
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            move(e.pageX);
+        });
+
+        // Eventos de Toque (Mobile)
+        container.addEventListener('touchstart', () => isDragging = true);
+        window.addEventListener('touchend', () => isDragging = false);
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            move(e.touches[0].pageX);
+        });
+    </script>
+</body>
+</html>
+
+```
